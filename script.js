@@ -22,8 +22,8 @@ navLinks.forEach(link => link.addEventListener("click", () => {
   target.setAttribute("tabindex", "-1");
   target.focus({ preventScroll: true });
 }));
-nav.addEventListener("keydown", event => {
-  if (event.key !== "Escape" || !mobile.matches) return;
+document.addEventListener("keydown", event => {
+  if (event.key !== "Escape" || !mobile.matches || nav.hidden) return;
   setMenu(false);
   menu.focus();
 });
@@ -34,7 +34,7 @@ let pending = false;
 function updateNavigation() {
   const scrollable = document.documentElement.scrollHeight - window.innerHeight;
   progress.style.setProperty("--progress", scrollable > 0 ? Math.min(1, Math.max(0, window.scrollY / scrollable)) : 0);
-  const active = navSections.reduce((last, section, index) =>
+  const active = scrollable > 0 && window.scrollY >= scrollable - 2 ? navSections.length - 1 : navSections.reduce((last, section, index) =>
     section.getBoundingClientRect().top <= 130 ? index : last, -1);
   navLinks.forEach((link, index) => {
     if (index === active) link.setAttribute("aria-current", "location");
@@ -55,14 +55,14 @@ updateNavigation();
 
 const themeToggle = document.querySelector(".theme-toggle");
 function syncThemeButton() {
-  const light = document.documentElement.dataset.theme === "light";
-  themeToggle.setAttribute("aria-pressed", String(light));
-  document.querySelector('meta[name="theme-color"]').content = light ? "#f8f7f2" : "#090e18";
+  const dark = document.documentElement.dataset.theme === "dark";
+  themeToggle.setAttribute("aria-pressed", String(dark));
+  themeToggle.title = dark ? "Use light mode" : "Use dark mode";
 }
 themeToggle.hidden = false;
 syncThemeButton();
 themeToggle.addEventListener("click", () => {
-  const theme = document.documentElement.dataset.theme === "light" ? "dark" : "light";
+  const theme = document.documentElement.dataset.theme === "dark" ? "light" : "dark";
   document.documentElement.dataset.theme = theme;
   try { localStorage.setItem("portfolio-theme", theme); } catch {}
   syncThemeButton();
@@ -74,13 +74,6 @@ const projects = [...document.querySelectorAll(".project")];
 const roles = [...document.querySelectorAll(".timeline article")];
 const interestNote = document.querySelector("#interest-note");
 const interestLink = document.querySelector("#interest-experience");
-const interestDescriptions = {
-  all: "Browse four more projects by interest.",
-  finance: "Explore financial risk and controls, then see how they connect to my experience.",
-  research: "Explore policy and case research, plus my related university and data experience.",
-  automation: "See how Python turned guest records into personalized invitations.",
-  strategy: "Explore market entry, supplier payments and recommendations from a risk case."
-};
 document.querySelector(".explore").hidden = false;
 
 filters.addEventListener("click", event => {
@@ -104,16 +97,28 @@ filters.addEventListener("click", event => {
     const match = role.dataset.interest.split(" ").includes(filter);
     role.classList.toggle("related-role", match);
     role.querySelector(".role-match").hidden = !match;
-    hasRelatedRoles ||= match;
+    hasRelatedRoles = hasRelatedRoles || match;
   });
-  interestNote.textContent = filter === "all"
-    ? interestDescriptions.all
-    : (count === 1 ? "1 project. " : count + " projects. ") + interestDescriptions[filter];
+  interestNote.textContent = count === 1 ? "Showing 1 project." : "Showing " + count + " projects.";
   interestLink.hidden = !hasRelatedRoles && filter !== "automation";
   interestLink.href = hasRelatedRoles ? "#experience" : "#skills";
-  interestLink.textContent = hasRelatedRoles ? "See related experience" : "See automation skills";
+  interestLink.textContent = hasRelatedRoles ? "See related experience" : "See Python and other tools";
   requestNavigationUpdate();
 });
+
+// Make a project reachable even when a different filter is active.
+function revealProject(hash) {
+  const target = projects.find(item => "#" + item.id === hash);
+  if (!target?.hidden) return;
+  filterButtons[0].click();
+  target.scrollIntoView({block: "start"});
+}
+document.addEventListener("click", event => {
+  const link = event.target.closest('a[href^="#"]');
+  if (link) revealProject(link.hash);
+});
+window.addEventListener("hashchange", () => revealProject(window.location.hash));
+document.addEventListener("toggle", requestNavigationUpdate, true);
 
 const exposure = document.querySelector("#exposure");
 const shock = document.querySelector("#shock");
@@ -125,9 +130,9 @@ const simulator = document.querySelector("#fx");
 const fxLine = document.querySelector("#fx-line");
 const fxMarker = document.querySelector("#fx-marker");
 const fxValue = document.querySelector("#fx-value");
-const usd = new Intl.NumberFormat("en-CA", { style: "currency", currency: "USD", maximumFractionDigits: 0 });
-const cad = new Intl.NumberFormat("en-CA", { style: "currency", currency: "CAD", maximumFractionDigits: 0 });
-const compactMoney = new Intl.NumberFormat("en-CA", { style: "currency", currency: "CAD", notation: "compact", maximumFractionDigits: 0 });
+const usd = new Intl.NumberFormat("en-CA", { style: "currency", currency: "USD", minimumFractionDigits: 0, maximumFractionDigits: 0 });
+const cad = new Intl.NumberFormat("en-CA", { style: "currency", currency: "CAD", minimumFractionDigits: 0, maximumFractionDigits: 0 });
+const compactMoney = new Intl.NumberFormat("en-CA", { style: "currency", currency: "CAD", notation: "compact", minimumFractionDigits: 0, maximumFractionDigits: 0 });
 const riskThreshold = 5;
 
 function updateSimulator() {
@@ -166,17 +171,22 @@ const npvMarker = npv.querySelector("#npv-marker");
 const npvLower = npv.querySelector("#npv-lower");
 const npvUpper = npv.querySelector("#npv-upper");
 
-function presentValue(cashFlow, discountPercent) {
-  let value = -100000;
+function annuityFactor(discountPercent) {
+  let value = 0;
   for (let year = 1; year <= 5; year += 1) {
-    value += cashFlow / (1 + discountPercent / 100) ** year;
+    value += 1 / (1 + discountPercent / 100) ** year;
   }
   return value;
+}
+
+function presentValue(cashFlow, discountPercent) {
+  return cashFlow * annuityFactor(discountPercent) - 100000;
 }
 
 function updateNpv() {
   const cashFlow = cash.valueAsNumber;
   const rate = discount.valueAsNumber;
+  document.querySelector("#break-even").textContent = cad.format(100000 / annuityFactor(rate));
   const maximumRate = Number(discount.max);
   const value = presentValue(cashFlow, rate);
   const minimum = Math.min(0, presentValue(cashFlow, maximumRate));
@@ -210,6 +220,17 @@ document.querySelector("#npv-chart").hidden = false;
 cash.addEventListener("input", updateNpv);
 discount.addEventListener("input", updateNpv);
 updateNpv();
+
+function addReset(container, inputs, update) {
+  const reset = container.querySelector(".reset");
+  reset.hidden = false;
+  reset.addEventListener("click", () => {
+    inputs.forEach(input => { input.value = input.defaultValue; });
+    update();
+  });
+}
+addReset(simulator, [exposure, shock], updateSimulator);
+addReset(npv, [cash, discount], updateNpv);
 
 const email = document.querySelector(".contact-email");
 const copyButton = document.querySelector("#copy-email");

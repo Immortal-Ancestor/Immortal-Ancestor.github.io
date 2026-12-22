@@ -1,50 +1,27 @@
-# Niyat Thapa | Portfolio
+# Niyat Thapa | Finance portfolio
 
-This is my personal portfolio website. It presents my background in finance, data analysis, and business risk through my education, experience, skills, and selected projects.
+[Visit my website](https://immortal-ancestor.github.io/) · [LinkedIn](https://www.linkedin.com/in/niyat-thapa-229028308/) · [Email](mailto:n.thapa@uleth.ca)
 
-## Profile
+I study finance at the University of Lethbridge and expect to graduate in April 2027. Since September 2026 I’ve been researching risk management in Islamic banks and marking FINC 3412, Fundamentals of Investments.
 
-- **Name:** Niyat Thapa
-- **GitHub:** [Immortal-Ancestor](https://github.com/Immortal-Ancestor)
-- **Location:** Lethbridge, Alberta
-- **Education:** Bachelor of Management, Finance, University of Lethbridge; expected April 2027
-- **Current roles:** Research Assistant (November 2026–present) and FINC 3412 Student Marker (Fall 2026), University of Lethbridge, under Dr. Shamsul Alam
-- **Email:** [n.thapa@uleth.ca](mailto:n.thapa@uleth.ca)
-- **LinkedIn:** [Niyat Thapa](https://www.linkedin.com/in/niyat-thapa-229028308)
+## Featured work
 
-## Live Website
+- **Commercial financing.** Our five-person team compared four ways to finance a proposed C$15 million expansion. The case study covers the cash shortfall we found in year three.
+- **Currency risk.** My [Python project](https://github.com/Immortal-Ancestor/currency-risk-report) uses FRED exchange rates to estimate the effect of a currency decline on a portfolio.
+- **Finance lab.** Two interactive charts let you change assumptions and see the effect on an example portfolio or the net present value of a five-year investment.
 
-[https://immortal-ancestor.github.io/](https://immortal-ancestor.github.io/)
+## Development
 
-## Features
+The site runs on GitHub Pages with plain HTML, CSS and JavaScript. No build step is required. Run `python3 -m http.server 8000` from this folder and open `http://localhost:8000/` to preview it locally.
 
-- Responsive portfolio with an accessible mobile menu and reading progress
-- Interactive FX shock simulator based on the Currency Exposure Risk Report
-- Filterable projects with expandable contribution summaries
-- Experience, skills, and academic highlights
-- Résumé download, email copy button, and contact form that opens a draft in the visitor's email app
+- `index.html` contains the project summaries, experience and contact information.
+- `style.css` defines the responsive layout, colours and typography.
+- `script.js` controls the filters, calculators, navigation and colour preference. The contact form opens a draft in the visitor’s mail app.
+- `calgary.webp` is the Calgary skyline banner. The portrait is in `images/`.
+- `niyat-thapa-resume.pdf` is my public résumé.
 
-## Built With
+## Credits
 
-- HTML
-- CSS
-- JavaScript
-- GitHub Pages
-
-## Project Structure
-
-- `index.html` — website content and structure
-- `style.css` — layout, colours, typography, and responsive design
-- `script.js` — navigation, contact form, and interactive features
-- `niyat-thapa-resume.pdf` — public résumé updated November 9, 2026
-- `images/` — website images, including Niyat’s portrait
-
-## AI Acknowledgement
-
-AI-assisted tools were used during development for coding support, debugging, and design refinement. I reviewed and customized the final content, structure, and implementation.
-
-## Author
-
-Niyat Thapa
+AI tools helped with the website design, writing, coding and testing. The Calgary background is an AI-generated illustration.
 
 © 2026 Niyat Thapa. All rights reserved.
